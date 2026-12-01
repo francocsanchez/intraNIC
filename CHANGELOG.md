@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-01
+
+- **Comercial / Preventas:** la vista principal ahora consulta SIAC en vivo y muestra únicamente operaciones nuevas activas sin fechas de asignación, facturación ni entrega, con número de operación, fecha de carga, cliente, vendedor, modelo, versión, ambos colores y total de anticipos cobrados. Solo la celda de Anticipos se resalta en rojo suave cuando vale cero. Incluye búsqueda por cliente u operación y orden por Vendedor, Fecha de carga descendente, Modelo y Versión. Cada fila permite informar a Stock que es `PREVENTA` o revertir la marca; Mongo conserva el usuario y la fecha, disponibles mediante tooltip. Los registros manuales históricos se preservan durante la transición.
+- **Comercial / Preventas:** se corrigió el orden de hooks durante la carga para evitar el error de renderizado de React.
+- **Comercial / Preventas:** se agregaron los tabs Todas, Marcadas y Sin marcar; las preventas marcadas ahora muestran un ícono de información junto a Revertir con tooltip de usuario y fecha de marca.
+- **Comercial / Preventas:** los tabs de estado ahora se ubican a la izquierda del buscador en una única fila de escritorio para mantener compacta la cabecera.
+- **Comercial / Preventas:** el resumen superior ahora informa las cantidades de operaciones con anticipo y sin anticipo.
+
 ## 2026-11-24
 
 - **Saldo de operación LIESS:** se agregó una acción por fila para dejar o editar una observación en un diálogo; el comentario se conserva en el snapshot aunque se sincronice la operación.

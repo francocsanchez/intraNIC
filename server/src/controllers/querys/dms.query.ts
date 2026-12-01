@@ -583,3 +583,56 @@ WHERE
 	AND ISNULL(LTRIM(RTRIM(auto.au_nombre)), '') <> ''
 `;
 
+export const getPreventasPendientesAsignacion = (byNumeroOperacion = false) => `
+SELECT
+	obe.ope_codigo AS "numeroOperacion",
+	CONVERT(VARCHAR(10), obe.ope_fecha, 23) AS "fechaCarga",
+	COALESCE(NULLIF(LTRIM(RTRIM(cli.cli_nombre)), ''), 'Sin informar') AS "cliente",
+	COALESCE(NULLIF(LTRIM(RTRIM(ven.ven_nombre)), ''), 'Sin informar') AS "vendedor",
+	COALESCE(NULLIF(LTRIM(RTRIM(fam.fam_nombre)), ''), 'Sin informar') AS "modelo",
+	COALESCE(NULLIF(LTRIM(RTRIM(aut.au_nombre)), ''), 'Sin informar') AS "version",
+	COALESCE(NULLIF(LTRIM(RTRIM(color1.col_nombre)), ''), '-') AS "color1",
+	COALESCE(NULLIF(LTRIM(RTRIM(color2.col_nombre)), ''), '-') AS "color2",
+	COALESCE(anticipo.anticipos, 0) AS "anticipos"
+FROM opera obe
+LEFT JOIN cliente cli ON
+	cli.cli_codigo = obe.ope_cliente
+LEFT JOIN vendedor ven ON
+	ven.ven_codigo = obe.ope_vende
+LEFT JOIN auto aut ON
+	aut.au_codigo = obe.ope_auto
+	AND aut.au_marca = obe.ope_marca
+LEFT JOIN famiauto fam ON
+	fam.fam_codigo = aut.au_familia
+LEFT JOIN color color1 ON
+	color1.col_codigo = obe.ope_col1
+LEFT JOIN color color2 ON
+	color2.col_codigo = obe.ope_col2
+OUTER APPLY (
+	SELECT SUM(
+		ISNULL(caja.mc_impefe, 0) + ISNULL(caja.mc_impban, 0) + ISNULL(caja.mc_imptar, 0)
+		+ ISNULL(caja.mc_impchen, 0) + ISNULL(caja.mc_impchep, 0) + ISNULL(caja.mc_impret, 0)
+		+ ISNULL(caja.mc_impext, 0) + ISNULL(caja.mc_impdoc, 0) + ISNULL(caja.mc_imppda, 0)
+		+ ISNULL(caja.mc_compensa, 0) + ISNULL(caja.mc_impcer, 0)
+	) AS anticipos
+	FROM (
+		SELECT DISTINCT saldo.sgl_nroope
+		FROM salglo saldo
+		WHERE saldo.sgl_opera = obe.ope_codigo
+			AND saldo.sgl_tipo = obe.ope_tipo
+			AND saldo.sgl_tipmov = 105
+			AND saldo.sgl_haber > 0
+	) saldo
+	INNER JOIN movcajh caja ON caja.mc_nroope = saldo.sgl_nroope
+) anticipo
+WHERE
+	obe.ope_tipo = 5
+	AND obe.ope_fecbaj IS NULL
+	AND obe.ope_fecasig IS NULL
+	AND obe.ope_fecfac IS NULL
+	AND obe.ope_fecent IS NULL
+	${byNumeroOperacion ? "AND obe.ope_codigo = :numeroOperacion" : ""}
+ORDER BY
+	obe.ope_codigo DESC
+`;
+

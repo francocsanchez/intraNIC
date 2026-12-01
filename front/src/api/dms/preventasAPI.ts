@@ -5,6 +5,9 @@ import {
   pedidoMensualListResponseSchema,
   pedidoMensualResponseSchema,
   preventaListResponseSchema,
+  preventaDesmarcadaResponseSchema,
+  preventaMarcadaResponseSchema,
+  preventaPendienteAsignacionListResponseSchema,
   preventaResponseSchema,
   preventaResumenResponseSchema,
   resumenPedidoMensualResponseSchema,
@@ -13,6 +16,9 @@ import {
   type PedidoMensualListResponse,
   type PedidoMensualResponse,
   type PreventaListResponse,
+  type PreventaDesmarcadaResponse,
+  type PreventaMarcadaResponse,
+  type PreventaPendienteAsignacionListResponse,
   type PreventaResponse,
   type PreventaResumenResponse,
   type ResumenPedidoMensualResponse,
@@ -71,6 +77,30 @@ export function getPreventas(asignado?: boolean): Promise<PreventaListResponse> 
     }),
     preventaListResponseSchema,
     "Error al obtener las preventas",
+  );
+}
+
+export function getPreventasPendientesAsignacion(): Promise<PreventaPendienteAsignacionListResponse> {
+  return parseResponse(
+    api.get("/dms/preventas/pendientes-asignacion"),
+    preventaPendienteAsignacionListResponseSchema,
+    "Error al obtener las preventas pendientes de asignación",
+  );
+}
+
+export function marcarPreventa(numeroOperacion: number): Promise<PreventaMarcadaResponse> {
+  return parseResponse(
+    api.post(`/dms/preventas/pendientes-asignacion/${numeroOperacion}/marcar-preventa`),
+    preventaMarcadaResponseSchema,
+    "No se pudo marcar la operación como PREVENTA",
+  );
+}
+
+export function desmarcarPreventa(numeroOperacion: number): Promise<PreventaDesmarcadaResponse> {
+  return parseResponse(
+    api.delete(`/dms/preventas/pendientes-asignacion/${numeroOperacion}/marcar-preventa`),
+    preventaDesmarcadaResponseSchema,
+    "No se pudo eliminar la marca PREVENTA",
   );
 }
 

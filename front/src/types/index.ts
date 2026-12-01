@@ -1816,6 +1816,38 @@ export const preventaResponseSchema = z.object({
   message: z.string().optional().default(""),
 });
 
+export const preventaPendienteAsignacionSchema = z.object({
+  numeroOperacion: z.number(),
+  fechaCarga: z.string().nullable(),
+  cliente: z.string(),
+  vendedor: z.string(),
+  modelo: z.string(),
+  version: z.string(),
+  color1: z.string(),
+  color2: z.string(),
+  anticipos: z.number(),
+  esPreventa: z.boolean(),
+  marcadaPorNombre: z.string().nullable(),
+  marcadaEn: z.string().nullable(),
+});
+
+export const preventaPendienteAsignacionListResponseSchema = z.object({
+  data: z.array(preventaPendienteAsignacionSchema),
+});
+
+export const preventaMarcadaResponseSchema = z.object({
+  message: z.string(),
+  data: z.object({
+    numeroOperacion: z.number(),
+    marcadaPorNombre: z.string(),
+    marcadaEn: z.string(),
+  }),
+});
+
+export const preventaDesmarcadaResponseSchema = z.object({
+  message: z.string(),
+});
+
 export const preventaResumenItemSchema = z.object({
   mes_asigna: z.string(),
   mes_asigna_label: z.string(),
@@ -2124,6 +2156,12 @@ export type TestDriveRegistroResponse = z.infer<
 export type Preventa = z.infer<typeof preventaSchema>;
 export type PreventaListResponse = z.infer<typeof preventaListResponseSchema>;
 export type PreventaResponse = z.infer<typeof preventaResponseSchema>;
+export type PreventaPendienteAsignacion = z.infer<typeof preventaPendienteAsignacionSchema>;
+export type PreventaPendienteAsignacionListResponse = z.infer<
+  typeof preventaPendienteAsignacionListResponseSchema
+>;
+export type PreventaMarcadaResponse = z.infer<typeof preventaMarcadaResponseSchema>;
+export type PreventaDesmarcadaResponse = z.infer<typeof preventaDesmarcadaResponseSchema>;
 export type PreventaResumenItem = z.infer<typeof preventaResumenItemSchema>;
 export type PreventaResumenResponse = z.infer<
   typeof preventaResumenResponseSchema

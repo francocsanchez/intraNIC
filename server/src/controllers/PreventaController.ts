@@ -5,13 +5,26 @@ import { sequelizeNIC } from "../config/database";
 import Color from "../models/Color";
 import PedidoMensual from "../models/PedidoMensual";
 import Preventa from "../models/Preventa";
+import PreventaMarcada from "../models/PreventaMarcada";
 import Version from "../models/Version";
-import { getVendedoresActivosNic } from "./querys/dms.query";
+import { getPreventasPendientesAsignacion, getVendedoresActivosNic } from "./querys/dms.query";
 import { logError } from "../utils/logError";
 
 type VendedorActivoRow = {
   vendedor: string;
   codigo: number;
+};
+
+type PreventaPendienteAsignacionRow = {
+  numeroOperacion: number;
+  fechaCarga: string | null;
+  cliente: string;
+  vendedor: string;
+  modelo: string;
+  version: string;
+  color1: string;
+  color2: string;
+  anticipos: number;
 };
 
 type PreventaPayload = {
@@ -169,6 +182,128 @@ const validatePayload = async (payload: PreventaPayload) => {
 };
 
 export class PreventaController {
+  static listPendientesAsignacion = async (_req: Request, res: Response) => {
+    try {
+      const data = await sequelizeNIC.query<PreventaPendienteAsignacionRow>(getPreventasPendientesAsignacion(), {
+        type: QueryTypes.SELECT,
+      });
+      const marcas = await PreventaMarcada.find({
+        numeroOperacion: { $in: data.map((item) => item.numeroOperacion) },
+        marcada: { $ne: false },
+      }).lean();
+      const marcasPorOperacion = new Map(marcas.map((marca) => [marca.numeroOperacion, marca]));
+
+      return res.status(200).json({
+        data: data.map((item) => {
+          const marca = marcasPorOperacion.get(item.numeroOperacion);
+
+          return {
+            ...item,
+            esPreventa: Boolean(marca),
+            marcadaPorNombre: marca?.marcadaPorNombre ?? null,
+            marcadaEn: marca?.marcadaEn ?? null,
+          };
+        }),
+      });
+    } catch (error) {
+      logError("PreventaController.listPendientesAsignacion");
+      console.error(error);
+      return res.status(500).json({ message: "Error al listar las preventas pendientes de asignación" });
+    }
+  };
+
+  static marcarComoPreventa = async (req: Request, res: Response) => {
+    const numeroOperacion = Number(req.params.numeroOperacion);
+
+    if (!Number.isInteger(numeroOperacion) || numeroOperacion <= 0) {
+      return res.status(400).json({ message: "El número de operación no es válido" });
+    }
+
+    if (!req.user?._id || !mongoose.isValidObjectId(req.user._id)) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+
+    try {
+      const [operacion] = await sequelizeNIC.query<PreventaPendienteAsignacionRow>(
+        getPreventasPendientesAsignacion(true),
+        { type: QueryTypes.SELECT, replacements: { numeroOperacion } },
+      );
+
+      if (!operacion) {
+        return res.status(409).json({ message: "La operación ya no está pendiente de asignación" });
+      }
+
+      const marcadaPorNombre = `${req.user.lastName}, ${req.user.name}`;
+      const marca = await PreventaMarcada.findOneAndUpdate(
+        { numeroOperacion },
+        {
+          $set: {
+            numeroOperacion,
+            marcada: true,
+            marcadaPor: new mongoose.Types.ObjectId(req.user._id),
+            marcadaPorNombre,
+            marcadaEn: new Date(),
+            desmarcadaPor: null,
+            desmarcadaPorNombre: null,
+            desmarcadaEn: null,
+          },
+        },
+        { new: true, upsert: true, setDefaultsOnInsert: true },
+      ).lean();
+
+      return res.status(200).json({
+        message: "Operación marcada como PREVENTA",
+        data: {
+          numeroOperacion: marca.numeroOperacion,
+          marcadaPorNombre: marca.marcadaPorNombre,
+          marcadaEn: marca.marcadaEn,
+        },
+      });
+    } catch (error) {
+      logError("PreventaController.marcarComoPreventa");
+      console.error(error);
+      return res.status(500).json({ message: "No se pudo marcar la operación como PREVENTA" });
+    }
+  };
+
+  static desmarcarComoPreventa = async (req: Request, res: Response) => {
+    const numeroOperacion = Number(req.params.numeroOperacion);
+
+    if (!Number.isInteger(numeroOperacion) || numeroOperacion <= 0) {
+      return res.status(400).json({ message: "El número de operación no es válido" });
+    }
+
+    if (!req.user?._id || !mongoose.isValidObjectId(req.user._id)) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+
+    try {
+      const desmarcadaPorNombre = `${req.user.lastName}, ${req.user.name}`;
+      const marca = await PreventaMarcada.findOneAndUpdate(
+        { numeroOperacion, marcada: { $ne: false } },
+        {
+          $set: {
+            marcada: false,
+            desmarcadaPor: new mongoose.Types.ObjectId(req.user._id),
+            desmarcadaPorNombre,
+            desmarcadaEn: new Date(),
+          },
+        },
+        { new: true },
+      ).lean();
+
+      if (!marca) {
+        return res.status(404).json({ message: "La operación no está marcada como PREVENTA" });
+      }
+
+      return res.status(200).json({ message: "Marca PREVENTA eliminada" });
+    } catch (error) {
+      logError("PreventaController.desmarcarComoPreventa");
+      console.error(error);
+      return res.status(500).json({ message: "No se pudo eliminar la marca PREVENTA" });
+    }
+  };
+
   static list = async (req: Request, res: Response) => {
     try {
       const asignado = parseAsignado(req.query.asignado);

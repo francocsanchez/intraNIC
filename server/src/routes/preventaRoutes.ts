@@ -19,6 +19,21 @@ router.get(
   authorizeRoleAccess("preventas.resumen"),
   PreventaController.resumenPedidoMensual,
 );
+router.get(
+  "/pendientes-asignacion",
+  authorizeRoleAccess("preventas.read"),
+  PreventaController.listPendientesAsignacion,
+);
+router.post(
+  "/pendientes-asignacion/:numeroOperacion/marcar-preventa",
+  authorizeRoleAccess("preventas.read"),
+  PreventaController.marcarComoPreventa,
+);
+router.delete(
+  "/pendientes-asignacion/:numeroOperacion/marcar-preventa",
+  authorizeRoleAccess("preventas.read"),
+  PreventaController.desmarcarComoPreventa,
+);
 
 router.get("/", authorizeRoleAccess("preventas.read"), PreventaController.list);
 router.get("/:id", authorizeRoleAccess("preventas.update"), PreventaController.getById);
