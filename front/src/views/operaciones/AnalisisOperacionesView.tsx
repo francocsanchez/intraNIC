@@ -811,6 +811,14 @@ export default function AnalisisOperacionesView() {
     };
   });
   const totalOperacionesMes = data.data.length;
+  const bonosTasaResumen = data.data.reduce(
+    (summary, row) => ({
+      patentamiento: summary.patentamiento + Number(row.bonoTasa?.bonoPatentamiento ?? false),
+      usado: summary.usado + Number(row.bonoTasa?.bonoUsado ?? false),
+      financiacion: summary.financiacion + Number(row.bonoTasa?.bonoFinanciacion ?? false),
+    }),
+    { patentamiento: 0, usado: 0, financiacion: 0 },
+  );
   const cantidadOperacionesUsado = resumenFinanciacionData?.data.cantidadOperacionesUsado ?? 0;
   const porcentajeToma = totalOperacionesMes > 0
     ? (cantidadOperacionesUsado / totalOperacionesMes) * 100
@@ -1108,10 +1116,21 @@ export default function AnalisisOperacionesView() {
         </section>
       ) : (
         <section className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-          <div className="border-b border-border px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
             <p className="text-sm font-medium text-muted-foreground">
               {data.data.length} registros encontrados para {currentMonthLabel.toLowerCase()} de {anio}.
             </p>
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 font-medium text-amber-950">
+                <TicketPercent size={13} /> Patentamiento: {bonosTasaResumen.patentamiento}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 font-medium text-amber-950">
+                <TicketPercent size={13} /> Usado: {bonosTasaResumen.usado}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 font-medium text-amber-950">
+                <TicketPercent size={13} /> Financiación: {bonosTasaResumen.financiacion}
+              </span>
+            </div>
           </div>
 
           <div className="overflow-x-auto">

@@ -4,6 +4,7 @@
 
 - **Análisis / Operaciones Preventa:** se agregó por operación la acción `Bono tasa`, con checks acumulables para Patentamiento, Usado y Financiación, más observaciones persistidas localmente en Mongo. Se retiró la columna EQ de la tabla.
 - **Análisis / Operaciones Preventa:** la acción de bono se compactó con ícono de cupón y color ámbar suave para distinguirla de las demás acciones de la grilla.
+- **Análisis / Operaciones Preventa:** la cabecera de la tabla ahora muestra los conteos de bonos de Patentamiento, Usado y Financiación del período.
 - **Comercial / Preventas:** la vista principal ahora consulta SIAC en vivo y muestra únicamente operaciones nuevas activas sin fechas de asignación, facturación ni entrega, con número de operación, fecha de carga, cliente, vendedor, modelo, versión, ambos colores y total de anticipos cobrados. Solo la celda de Anticipos se resalta en rojo suave cuando vale cero. Incluye búsqueda por cliente u operación y orden por Vendedor, Fecha de carga descendente, Modelo y Versión. Cada fila permite informar a Stock que es `PREVENTA` o revertir la marca; Mongo conserva el usuario y la fecha, disponibles mediante tooltip. Los registros manuales históricos se preservan durante la transición.
 - **Comercial / Preventas:** se corrigió el orden de hooks durante la carga para evitar el error de renderizado de React.
 - **Comercial / Preventas:** se agregaron los tabs Todas, Marcadas y Sin marcar; las preventas marcadas ahora muestran un ícono de información junto a Revertir con tooltip de usuario y fecha de marca.
