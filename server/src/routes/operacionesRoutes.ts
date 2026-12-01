@@ -62,6 +62,11 @@ router.get(
   authorizeModules("analisisOperaciones"),
   OperacionesController.getAnalisisPreventaCreditoMensual,
 );
+router.patch(
+  "/analisis-preventa/:numero/bono-tasa",
+  authorizeModules("analisisOperaciones"),
+  OperacionesController.updateAnalisisPreventaBonoTasa,
+);
 router.get(
   "/analisis-preventa/:numero/forma-pago",
   authorizeModules("analisisOperaciones"),

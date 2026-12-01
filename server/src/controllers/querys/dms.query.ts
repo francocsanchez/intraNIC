@@ -38,6 +38,25 @@ ORDER BY
 	v.ven_nombre
 `;
 
+export const searchVendedoresActivosNic = () => `
+SELECT TOP 20
+  v.ven_codigo AS "codigo",
+  LTRIM(RTRIM(v.ven_nombre)) AS "vendedor"
+FROM vendedor v
+WHERE v.ven_estado = 1
+  AND LTRIM(RTRIM(ISNULL(v.ven_nombre, ''))) COLLATE Latin1_General_CI_AI LIKE :buscar COLLATE Latin1_General_CI_AI
+ORDER BY v.ven_nombre
+`;
+
+export const getVendedorActivoNicByCode = () => `
+SELECT
+  v.ven_codigo AS "codigo",
+  LTRIM(RTRIM(v.ven_nombre)) AS "vendedor"
+FROM vendedor v
+WHERE v.ven_estado = 1
+  AND v.ven_codigo = :codigo
+`;
+
 export const getSucursalesNic = () => `
 SELECT
   suc_codigo AS "codigo",

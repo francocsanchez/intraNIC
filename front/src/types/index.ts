@@ -943,6 +943,12 @@ export const analisisOperacionesPreventaItemSchema = z.object({
   preentrega: z.number().nullable(),
   otro: z.number().nullable(),
   bonificacion: z.number().nullable(),
+  bonoTasa: z.object({
+    bonoPatentamiento: z.boolean(),
+    bonoUsado: z.boolean(),
+    bonoFinanciacion: z.boolean(),
+    observaciones: z.string(),
+  }).nullable(),
 });
 
 export const analisisOperacionesPreventaFormaPagoSchema = z.object({

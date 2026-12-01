@@ -17,6 +17,7 @@ import {
   type AnalisisOperacionesPreventaMovilResumenResponse,
   type AnalisisOperacionesPreventaResumenFinanciacionResponse,
   type AnalisisOperacionesPreventaResponse,
+  type AnalisisOperacionesPreventaItem,
   type AnalisisOperacionesPreventaUsadosMensualResponse,
   type OperacionesDashboardResponse,
   analisisOperacionesPreventaUsadosMensualResponseSchema,
@@ -286,6 +287,18 @@ export async function getAnalisisOperacionesPreventa(
     return parsed.data;
   } catch (error) {
     throw new Error(getErrorMessage(error, "Error al obtener Analisis Operaciones"));
+  }
+}
+
+export async function updateAnalisisOperacionesPreventaBonoTasa(
+  numero: number,
+  payload: NonNullable<AnalisisOperacionesPreventaItem["bonoTasa"]>,
+) {
+  try {
+    const { data } = await api.patch(`/operaciones/analisis-preventa/${numero}/bono-tasa`, payload);
+    return data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error, "No se pudo actualizar el bono tasa"));
   }
 }
 

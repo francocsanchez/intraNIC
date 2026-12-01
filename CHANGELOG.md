@@ -2,13 +2,21 @@
 
 ## 2026-12-01
 
+- **Análisis / Operaciones Preventa:** se agregó por operación la acción `Bono tasa`, con checks acumulables para Patentamiento, Usado y Financiación, más observaciones persistidas localmente en Mongo. Se retiró la columna EQ de la tabla.
+- **Análisis / Operaciones Preventa:** la acción de bono se compactó con ícono de cupón y color ámbar suave para distinguirla de las demás acciones de la grilla.
 - **Comercial / Preventas:** la vista principal ahora consulta SIAC en vivo y muestra únicamente operaciones nuevas activas sin fechas de asignación, facturación ni entrega, con número de operación, fecha de carga, cliente, vendedor, modelo, versión, ambos colores y total de anticipos cobrados. Solo la celda de Anticipos se resalta en rojo suave cuando vale cero. Incluye búsqueda por cliente u operación y orden por Vendedor, Fecha de carga descendente, Modelo y Versión. Cada fila permite informar a Stock que es `PREVENTA` o revertir la marca; Mongo conserva el usuario y la fecha, disponibles mediante tooltip. Los registros manuales históricos se preservan durante la transición.
 - **Comercial / Preventas:** se corrigió el orden de hooks durante la carga para evitar el error de renderizado de React.
 - **Comercial / Preventas:** se agregaron los tabs Todas, Marcadas y Sin marcar; las preventas marcadas ahora muestran un ícono de información junto a Revertir con tooltip de usuario y fecha de marca.
 - **Comercial / Preventas:** los tabs de estado ahora se ubican a la izquierda del buscador en una única fila de escritorio para mantener compacta la cabecera.
 - **Comercial / Preventas:** el resumen superior ahora informa las cantidades de operaciones con anticipo y sin anticipo.
 
+## 2026-11-27
+
+- Se incorporó el paquete `docs/entrega-contrato/` para la entrega documental de IntraNIC: alcance, arquitectura, instalación, operación, seguridad, inventario de transferencia y acta de recepción. El paquete excluye secretos y datos productivos.
+- Se añadió el registro editable de variables de entorno, cuentas y claves de entrega con campos vacíos y referencia al uso de un canal seguro.
+
 ## 2026-11-24
+
 
 - **Saldo de operación LIESS:** se agregó una acción por fila para dejar o editar una observación en un diálogo; el comentario se conserva en el snapshot aunque se sincronice la operación.
 - **Configuración / Dashboard Salón:** se incorporó la selección persistente de vendedores visibles por sucursal, usando exclusivamente el listado activo de vendedores SIAC; el tablero ahora oculta los vendedores sin operaciones y calcula las asignaciones diarias solo con esa selección.

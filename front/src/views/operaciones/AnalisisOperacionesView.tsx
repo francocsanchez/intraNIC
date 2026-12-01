@@ -1,4 +1,5 @@
 import AutocompleteSelect from "@/components/ui/autocomplete-select";
+import { ActionButton } from "@/components/ui/action-button";
 import { Dialog, Transition } from "@headlessui/react";
 import Loading from "@/components/Loading";
 import {
@@ -8,14 +9,15 @@ import {
   getAnalisisOperacionesPreventaFormaPago,
   getAnalisisOperacionesPreventaResumenFinanciacion,
   getAnalisisOperacionesPreventaUsadosMensual,
+  updateAnalisisOperacionesPreventaBonoTasa,
 } from "@/services/operacionesService";
 import type {
   AnalisisOperacionesPreventaDescuentoMensualItem,
   AnalisisOperacionesPreventaFormaPago,
   AnalisisOperacionesPreventaItem,
 } from "@/types/index";
-import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, CalendarRange, FileText, Inbox, Rows3 } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, CalendarRange, FileText, Inbox, Rows3, TicketPercent } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { EChartsCoreOption } from "echarts/core";
 import EChart from "@/components/charts/EChart";
@@ -51,7 +53,7 @@ const MONEY_COLUMNS: Array<keyof AnalisisOperacionesPreventaItem> = [
 type TableColumn =
   | { kind: "field"; key: keyof AnalisisOperacionesPreventaItem; label: string }
   | { kind: "derived"; key: "descuentoPorcentaje" | "total"; label: string }
-  | { kind: "action"; key: "formaPago" | "facturada"; label: string };
+  | { kind: "action"; key: "formaPago" | "bonoTasa" | "facturada"; label: string };
 
 const TABLE_COLUMNS: TableColumn[] = [
   { kind: "field", key: "numero", label: "OP" },
@@ -66,10 +68,10 @@ const TABLE_COLUMNS: TableColumn[] = [
   { kind: "field", key: "flete", label: "Flete" },
   { kind: "field", key: "prenda", label: "Prenda" },
   { kind: "field", key: "patentamiento", label: "Paten" },
-  { kind: "field", key: "equipamiento", label: "Eq" },
   { kind: "field", key: "otro", label: "Otro" },
   { kind: "derived", key: "total", label: "Total" },
   { kind: "action", key: "formaPago", label: "F. Pago" },
+  { kind: "action", key: "bonoTasa", label: "Bono" },
   { kind: "action", key: "facturada", label: "F" },
 ];
 
@@ -558,6 +560,80 @@ function FormaPagoModal({ detalle, errorMessage, numero, onClose, open, isLoadin
   );
 }
 
+type BonoTasaModalProps = {
+  item: AnalisisOperacionesPreventaItem | null;
+  isSaving: boolean;
+  onClose: () => void;
+  onSave: (payload: NonNullable<AnalisisOperacionesPreventaItem["bonoTasa"]>) => void;
+};
+
+function BonoTasaModal({ item, isSaving, onClose, onSave }: BonoTasaModalProps) {
+  const [bonoPatentamiento, setBonoPatentamiento] = useState(false);
+  const [bonoUsado, setBonoUsado] = useState(false);
+  const [bonoFinanciacion, setBonoFinanciacion] = useState(false);
+  const [observaciones, setObservaciones] = useState("");
+
+  useEffect(() => {
+    const bonoTasa = item?.bonoTasa;
+    setBonoPatentamiento(bonoTasa?.bonoPatentamiento ?? false);
+    setBonoUsado(bonoTasa?.bonoUsado ?? false);
+    setBonoFinanciacion(bonoTasa?.bonoFinanciacion ?? false);
+    setObservaciones(bonoTasa?.observaciones ?? "");
+  }, [item]);
+
+  const open = item !== null;
+  const opciones = [
+    { id: "bono-patentamiento", label: "Bono Patentamiento", checked: bonoPatentamiento, onChange: setBonoPatentamiento },
+    { id: "bono-usado", label: "Bono Usado", checked: bonoUsado, onChange: setBonoUsado },
+    { id: "bono-financiacion", label: "Bono Financiación", checked: bonoFinanciacion, onChange: setBonoFinanciacion },
+  ];
+
+  return (
+    <Transition appear show={open} as={Fragment}>
+      <Dialog as="div" className="relative z-50" onClose={isSaving ? () => undefined : onClose}>
+        <Transition.Child as={Fragment} enter="ease-out duration-150" enterFrom="opacity-0" enterTo="opacity-100" leave="ease-in duration-100" leaveFrom="opacity-100" leaveTo="opacity-0">
+          <div className="fixed inset-0 bg-secondary/40" />
+        </Transition.Child>
+        <div className="fixed inset-0 overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center p-4">
+            <Transition.Child as={Fragment} enter="ease-out duration-150" enterFrom="opacity-0 scale-95" enterTo="opacity-100 scale-100" leave="ease-in duration-100" leaveFrom="opacity-100 scale-100" leaveTo="opacity-0 scale-95">
+              <Dialog.Panel className="w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card shadow-xl">
+                <div className="border-b border-border px-5 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Análisis</p>
+                  <Dialog.Title className="mt-1 text-lg font-semibold tracking-tight text-foreground">
+                    Bono tasa {item?.numero ? `OP ${item.numero}` : ""}
+                  </Dialog.Title>
+                </div>
+                <form onSubmit={(event) => { event.preventDefault(); onSave({ bonoPatentamiento, bonoUsado, bonoFinanciacion, observaciones }); }}>
+                  <div className="space-y-3 px-5 py-4">
+                    <p className="text-sm text-muted-foreground">Marcá uno o más bonos aplicables a la operación.</p>
+                    <div className="divide-y divide-border rounded-lg border border-border">
+                      {opciones.map((opcion) => (
+                        <label key={opcion.id} htmlFor={opcion.id} className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted">
+                          <input id={opcion.id} type="checkbox" checked={opcion.checked} onChange={(event) => opcion.onChange(event.target.checked)} className="size-4 rounded border-input text-primary focus:ring-ring" />
+                          {opcion.label}
+                        </label>
+                      ))}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="bono-tasa-observaciones" className="text-sm font-medium text-foreground">Observaciones</label>
+                      <textarea id="bono-tasa-observaciones" value={observaciones} onChange={(event) => setObservaciones(event.target.value)} maxLength={2000} rows={4} className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring" />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
+                    <ActionButton type="button" variant="outline" onClick={onClose} disabled={isSaving}>Cancelar</ActionButton>
+                    <ActionButton type="submit" disabled={isSaving}>{isSaving ? "Guardando..." : "Guardar"}</ActionButton>
+                  </div>
+                </form>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </div>
+      </Dialog>
+    </Transition>
+  );
+}
+
 export default function AnalisisOperacionesView() {
   const today = new Date();
   const currentYear = today.getFullYear();
@@ -565,6 +641,8 @@ export default function AnalisisOperacionesView() {
   const [anio, setAnio] = useState(currentYear);
   const [mes, setMes] = useState(currentMonth);
   const [numeroFormaPago, setNumeroFormaPago] = useState<number | null>(null);
+  const [bonoTasaItem, setBonoTasaItem] = useState<AnalisisOperacionesPreventaItem | null>(null);
+  const queryClient = useQueryClient();
 
   const yearOptions = useMemo(
     () => Array.from({ length: 6 }, (_, index) => currentYear - 5 + index),
@@ -575,6 +653,19 @@ export default function AnalisisOperacionesView() {
     queryKey: ["analisis-operaciones-preventa", anio, mes],
     queryFn: () => getAnalisisOperacionesPreventa({ anio, mes }),
     refetchOnWindowFocus: true,
+  });
+
+  const bonoTasaMutation = useMutation({
+    mutationFn: (payload: NonNullable<AnalisisOperacionesPreventaItem["bonoTasa"]>) => {
+      if (!bonoTasaItem?.numero) throw new Error("La operación no es válida");
+      return updateAnalisisOperacionesPreventaBonoTasa(bonoTasaItem.numero, payload);
+    },
+    onSuccess: (response) => {
+      toast.success(response.message ?? "Bono tasa actualizado correctamente");
+      queryClient.invalidateQueries({ queryKey: ["analisis-operaciones-preventa", anio, mes] });
+      setBonoTasaItem(null);
+    },
+    onError: (mutationError: Error) => toast.error(mutationError.message),
   });
 
   const {
@@ -1071,6 +1162,21 @@ export default function AnalisisOperacionesView() {
                             ) : (
                               "-"
                             )
+                          ) : column.key === "bonoTasa" ? (
+                            row.numero ? (
+                              <ActionButton
+                                size="icon-sm"
+                                variant="outline"
+                                onClick={() => setBonoTasaItem(row)}
+                                aria-label={row.bonoTasa ? "Editar bono tasa" : "Agregar bono tasa"}
+                                title={row.bonoTasa ? "Editar bono tasa" : "Agregar bono tasa"}
+                                className={row.bonoTasa
+                                  ? "border-amber-400 bg-amber-200 text-amber-950 hover:bg-amber-300"
+                                  : "border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200"}
+                              >
+                                <TicketPercent />
+                              </ActionButton>
+                            ) : "-"
                           ) : row.fechaFactura ? (
                             <span
                               className="inline-flex items-center justify-center text-primary"
@@ -1103,6 +1209,12 @@ export default function AnalisisOperacionesView() {
         isLoading={isFormaPagoLoading}
         errorMessage={formaPagoError instanceof Error ? formaPagoError.message : null}
         onClose={() => setNumeroFormaPago(null)}
+      />
+      <BonoTasaModal
+        item={bonoTasaItem}
+        isSaving={bonoTasaMutation.isPending}
+        onClose={() => setBonoTasaItem(null)}
+        onSave={(payload) => bonoTasaMutation.mutate(payload)}
       />
     </div>
   );

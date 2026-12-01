@@ -81,8 +81,6 @@ const PendFacView = lazy(() => import("./views/admin/siac/PendFacView"));
 const SolicitudCambioColorView = lazy(() => import("./views/admin/siac/SolicitudCambioColorView"));
 const RepuestosSiniestrosView = lazy(() => import("./views/admin/siac/RepuestosSiniestrosView"));
 const PreventasView = lazy(() => import("./views/admin/siac/PreventasView"));
-const PreventasAsignadasView = lazy(() => import("./views/admin/siac/PreventasAsignadasView"));
-const PreventasResumenView = lazy(() => import("./views/admin/siac/PreventasResumenView"));
 const ColoresView = lazy(() => import("./views/admin/siac/ColoresView"));
 const VersionesView = lazy(() => import("./views/admin/siac/VersionesView"));
 const PlanNegocioCrudView = lazy(() => import("./views/admin/siac/PlanNegocioCrudView"));
@@ -450,10 +448,6 @@ export default function Router() {
           <Route element={<ModuleProtectedRoute allowedModules={["preventas"]} />}>
             <Route element={<NICLayout />}>
               <Route path={paths.convencional.preventas} element={<PreventasView />} />
-              <Route path={paths.convencional.preventasResumen} element={<PreventasResumenView />} />
-              <Route path={paths.convencional.preventasAsignadas} element={<PreventasAsignadasView />} />
-              <Route path={paths.convencional.preventasNueva} element={<PreventasView />} />
-              <Route path={paths.convencional.preventasEditarRoute} element={<PreventasView />} />
             </Route>
           </Route>
 

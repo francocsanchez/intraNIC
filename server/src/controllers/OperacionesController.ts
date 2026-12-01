@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { OperacionesDashboardService } from "../services/operacionesDashboard.service";
+import OperacionBonoTasa from "../models/OperacionBonoTasa";
 import { logError } from "../utils/logError";
 
 const parsePositiveInt = (value: unknown) => {
@@ -56,6 +57,58 @@ const getBuenosAiresPeriod = () => {
 };
 
 export class OperacionesController {
+  static updateAnalisisPreventaBonoTasa = async (req: Request, res: Response) => {
+    const numeroOperacion = parseStrictPositiveInt(req.params.numero);
+    const { bonoPatentamiento, bonoUsado, bonoFinanciacion, observaciones } = req.body ?? {};
+
+    if (!numeroOperacion) {
+      return res.status(400).json({ message: "El número de operación es obligatorio y debe ser válido" });
+    }
+
+    if ([bonoPatentamiento, bonoUsado, bonoFinanciacion].some((value) => typeof value !== "boolean")) {
+      return res.status(400).json({ message: "Los bonos deben informarse como valores booleanos" });
+    }
+
+    if (typeof observaciones !== "string" || observaciones.trim().length > 2000) {
+      return res.status(400).json({ message: "Las observaciones son obligatorias como texto y no pueden superar 2000 caracteres" });
+    }
+
+    if (!req.user) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+
+    try {
+      const data = await OperacionBonoTasa.findOneAndUpdate(
+        { numeroOperacion },
+        {
+          numeroOperacion,
+          bonoPatentamiento,
+          bonoUsado,
+          bonoFinanciacion,
+          observaciones: observaciones.trim(),
+          updatedBy: req.user._id,
+          updatedByName: `${req.user.lastName} ${req.user.name}`.trim(),
+        },
+        { new: true, upsert: true, setDefaultsOnInsert: true },
+      ).lean();
+
+      return res.status(200).json({
+        message: "Bono tasa actualizado correctamente",
+        data: {
+          numeroOperacion: data.numeroOperacion,
+          bonoPatentamiento: data.bonoPatentamiento,
+          bonoUsado: data.bonoUsado,
+          bonoFinanciacion: data.bonoFinanciacion,
+          observaciones: data.observaciones,
+        },
+      });
+    } catch (error) {
+      logError("OperacionesController.updateAnalisisPreventaBonoTasa");
+      console.error(error);
+      return res.status(500).json({ message: "No se pudo actualizar el bono tasa" });
+    }
+  };
+
   static getDashboardSalon = async (req: Request, res: Response) => {
     const sucursalCodigo = req.user?.sucursalSiacCodigo;
     if (!sucursalCodigo) {

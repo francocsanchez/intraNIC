@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { QueryTypes } from "sequelize";
 import { sequelizeNIC } from "../config/database";
 import Configuration from "../models/Config";
+import OperacionBonoTasa from "../models/OperacionBonoTasa";
 import { getVendedoresActivosNuevoNic } from "../controllers/querys/dms.query";
 import {
   analisisVendedorCreditoMensualQuery,
@@ -305,6 +306,12 @@ type AnalisisOperacionPreventaItem = {
   preentrega: number | null;
   otro: number | null;
   bonificacion: number | null;
+  bonoTasa: {
+    bonoPatentamiento: boolean;
+    bonoUsado: boolean;
+    bonoFinanciacion: boolean;
+    observaciones: string;
+  } | null;
 };
 
 type AnalisisOperacionPreventaFormaPagoRow = {
@@ -614,8 +621,18 @@ export class OperacionesDashboardService {
       },
     );
 
-    const data = rows.map((row) => ({
-      numero: normalizeNullableNumber(row.numero),
+    const numerosOperacion = rows
+      .map((row) => normalizeNullableNumber(row.numero))
+      .filter((numero): numero is number => numero !== null);
+    const bonosTasa = await OperacionBonoTasa.find({ numeroOperacion: { $in: numerosOperacion } }).lean();
+    const bonoTasaByOperacion = new Map(bonosTasa.map((bono) => [bono.numeroOperacion, bono]));
+
+    const data = rows.map((row) => {
+      const numero = normalizeNullableNumber(row.numero);
+      const bonoTasa = numero === null ? null : bonoTasaByOperacion.get(numero);
+
+      return {
+      numero,
       interno: normalizeNullableNumber(row.interno),
       fecha: serializeNullableDate(row.fecha),
       fechaFactura: serializeNullableDate(row.fecha_factura),
@@ -635,7 +652,16 @@ export class OperacionesDashboardService {
       preentrega: normalizeNullableNumber(row.preentrega),
       otro: normalizeNullableNumber(row.otro),
       bonificacion: normalizeNullableNumber(row.bonificacion),
-    }));
+      bonoTasa: bonoTasa
+        ? {
+            bonoPatentamiento: bonoTasa.bonoPatentamiento,
+            bonoUsado: bonoTasa.bonoUsado,
+            bonoFinanciacion: bonoTasa.bonoFinanciacion,
+            observaciones: bonoTasa.observaciones,
+          }
+        : null,
+      };
+    });
 
     return {
       filters,
@@ -1030,6 +1056,7 @@ export class OperacionesDashboardService {
       preentrega: null,
       otro: normalizeNullableNumber(row.otro),
       bonificacion: normalizeNullableNumber(row.bonificacion),
+      bonoTasa: null,
     }));
 
     const usadosMensual = usadosRows
