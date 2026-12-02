@@ -571,6 +571,7 @@ function BonoTasaModal({ item, isSaving, onClose, onSave }: BonoTasaModalProps) 
   const [bonoPatentamiento, setBonoPatentamiento] = useState(false);
   const [bonoUsado, setBonoUsado] = useState(false);
   const [bonoFinanciacion, setBonoFinanciacion] = useState(false);
+  const [bonoPremium, setBonoPremium] = useState(false);
   const [observaciones, setObservaciones] = useState("");
 
   useEffect(() => {
@@ -578,6 +579,7 @@ function BonoTasaModal({ item, isSaving, onClose, onSave }: BonoTasaModalProps) 
     setBonoPatentamiento(bonoTasa?.bonoPatentamiento ?? false);
     setBonoUsado(bonoTasa?.bonoUsado ?? false);
     setBonoFinanciacion(bonoTasa?.bonoFinanciacion ?? false);
+    setBonoPremium(bonoTasa?.bonoPremium ?? false);
     setObservaciones(bonoTasa?.observaciones ?? "");
   }, [item]);
 
@@ -586,6 +588,7 @@ function BonoTasaModal({ item, isSaving, onClose, onSave }: BonoTasaModalProps) 
     { id: "bono-patentamiento", label: "Bono Patentamiento", checked: bonoPatentamiento, onChange: setBonoPatentamiento },
     { id: "bono-usado", label: "Bono Usado", checked: bonoUsado, onChange: setBonoUsado },
     { id: "bono-financiacion", label: "Bono Financiación", checked: bonoFinanciacion, onChange: setBonoFinanciacion },
+    { id: "bono-premium", label: "Bono Premium", checked: bonoPremium, onChange: setBonoPremium },
   ];
 
   return (
@@ -604,7 +607,7 @@ function BonoTasaModal({ item, isSaving, onClose, onSave }: BonoTasaModalProps) 
                     Bono tasa {item?.numero ? `OP ${item.numero}` : ""}
                   </Dialog.Title>
                 </div>
-                <form onSubmit={(event) => { event.preventDefault(); onSave({ bonoPatentamiento, bonoUsado, bonoFinanciacion, observaciones }); }}>
+                <form onSubmit={(event) => { event.preventDefault(); onSave({ bonoPatentamiento, bonoUsado, bonoFinanciacion, bonoPremium, observaciones }); }}>
                   <div className="space-y-3 px-5 py-4">
                     <p className="text-sm text-muted-foreground">Marcá uno o más bonos aplicables a la operación.</p>
                     <div className="divide-y divide-border rounded-lg border border-border">
@@ -816,8 +819,9 @@ export default function AnalisisOperacionesView() {
       patentamiento: summary.patentamiento + Number(row.bonoTasa?.bonoPatentamiento ?? false),
       usado: summary.usado + Number(row.bonoTasa?.bonoUsado ?? false),
       financiacion: summary.financiacion + Number(row.bonoTasa?.bonoFinanciacion ?? false),
+      premium: summary.premium + Number(row.bonoTasa?.bonoPremium ?? false),
     }),
-    { patentamiento: 0, usado: 0, financiacion: 0 },
+    { patentamiento: 0, usado: 0, financiacion: 0, premium: 0 },
   );
   const cantidadOperacionesUsado = resumenFinanciacionData?.data.cantidadOperacionesUsado ?? 0;
   const porcentajeToma = totalOperacionesMes > 0
@@ -1129,6 +1133,9 @@ export default function AnalisisOperacionesView() {
               </span>
               <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 font-medium text-amber-950">
                 <TicketPercent size={13} /> Financiación: {bonosTasaResumen.financiacion}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 font-medium text-amber-950">
+                <TicketPercent size={13} /> Premium: {bonosTasaResumen.premium}
               </span>
             </div>
           </div>

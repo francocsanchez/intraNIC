@@ -310,6 +310,7 @@ type AnalisisOperacionPreventaItem = {
     bonoPatentamiento: boolean;
     bonoUsado: boolean;
     bonoFinanciacion: boolean;
+    bonoPremium: boolean;
     observaciones: string;
   } | null;
 };
@@ -657,6 +658,7 @@ export class OperacionesDashboardService {
             bonoPatentamiento: bonoTasa.bonoPatentamiento,
             bonoUsado: bonoTasa.bonoUsado,
             bonoFinanciacion: bonoTasa.bonoFinanciacion,
+            bonoPremium: bonoTasa.bonoPremium ?? false,
             observaciones: bonoTasa.observaciones,
           }
         : null,

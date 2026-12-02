@@ -59,13 +59,13 @@ const getBuenosAiresPeriod = () => {
 export class OperacionesController {
   static updateAnalisisPreventaBonoTasa = async (req: Request, res: Response) => {
     const numeroOperacion = parseStrictPositiveInt(req.params.numero);
-    const { bonoPatentamiento, bonoUsado, bonoFinanciacion, observaciones } = req.body ?? {};
+    const { bonoPatentamiento, bonoUsado, bonoFinanciacion, bonoPremium, observaciones } = req.body ?? {};
 
     if (!numeroOperacion) {
       return res.status(400).json({ message: "El número de operación es obligatorio y debe ser válido" });
     }
 
-    if ([bonoPatentamiento, bonoUsado, bonoFinanciacion].some((value) => typeof value !== "boolean")) {
+    if ([bonoPatentamiento, bonoUsado, bonoFinanciacion, bonoPremium].some((value) => typeof value !== "boolean")) {
       return res.status(400).json({ message: "Los bonos deben informarse como valores booleanos" });
     }
 
@@ -85,6 +85,7 @@ export class OperacionesController {
           bonoPatentamiento,
           bonoUsado,
           bonoFinanciacion,
+          bonoPremium,
           observaciones: observaciones.trim(),
           updatedBy: req.user._id,
           updatedByName: `${req.user.lastName} ${req.user.name}`.trim(),
@@ -99,6 +100,7 @@ export class OperacionesController {
           bonoPatentamiento: data.bonoPatentamiento,
           bonoUsado: data.bonoUsado,
           bonoFinanciacion: data.bonoFinanciacion,
+          bonoPremium: data.bonoPremium,
           observaciones: data.observaciones,
         },
       });

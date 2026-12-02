@@ -5,6 +5,7 @@ export interface IOperacionBonoTasa extends Document {
   bonoPatentamiento: boolean;
   bonoUsado: boolean;
   bonoFinanciacion: boolean;
+  bonoPremium: boolean;
   observaciones: string;
   updatedBy: Types.ObjectId;
   updatedByName: string;
@@ -18,6 +19,7 @@ const operacionBonoTasaSchema = new Schema<IOperacionBonoTasa>(
     bonoPatentamiento: { type: Boolean, default: false, required: true },
     bonoUsado: { type: Boolean, default: false, required: true },
     bonoFinanciacion: { type: Boolean, default: false, required: true },
+    bonoPremium: { type: Boolean, default: false, required: true },
     observaciones: { type: String, default: "", trim: true },
     updatedBy: { type: Schema.Types.ObjectId, ref: "users", required: true },
     updatedByName: { type: String, required: true, trim: true },
