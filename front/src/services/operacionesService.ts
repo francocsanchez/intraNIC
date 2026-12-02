@@ -169,6 +169,14 @@ export async function getSaldoOperacionSnapshotFilters(): Promise<SaldoOperacion
   try { const { data } = await api.get("/operaciones/saldo-operacion/filtros"); const parsed = saldoOperacionSnapshotFiltersResponseSchema.safeParse(data); if (!parsed.success) throw new Error("Filtros invalidos"); return parsed.data; }
   catch (error) { throw new Error(getErrorMessage(error, "Error al obtener filtros")); }
 }
+export async function getSaldoOperacionSnapshotSyncStatus(): Promise<{ data: { sincronizadoEn: string | null } }> {
+  try { return (await api.get("/operaciones/saldo-operacion/sincronizacion")).data; }
+  catch (error) { throw new Error(getErrorMessage(error, "Error al obtener la última sincronización")); }
+}
+export async function syncSaldoOperacionSnapshot(): Promise<{ message: string; data: { sincronizadoEn: string } }> {
+  try { return (await api.post("/operaciones/saldo-operacion/sincronizar")).data; }
+  catch (error) { throw new Error(getErrorMessage(error, "Error al sincronizar saldo de operación")); }
+}
 export async function getSaldoOperacionSnapshotSummary(params: Pick<SaldoOperacionSnapshotParams, "entrega" | "sucursal" | "ubicacion" | "usuario" | "vendedor">, signal?: AbortSignal): Promise<SaldoOperacionSnapshotSummaryResponse> {
   try { const { data } = await api.get("/operaciones/saldo-operacion/resumen", { params, signal }); const parsed = saldoOperacionSnapshotSummaryResponseSchema.safeParse(data); if (!parsed.success) throw new Error("Resumen invalido"); return parsed.data; }
   catch (error) { throw new Error(getErrorMessage(error, "Error al obtener resumen")); }

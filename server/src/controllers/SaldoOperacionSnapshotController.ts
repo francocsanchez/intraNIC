@@ -4,6 +4,7 @@ import { SaldoOperacionSnapshotService, analysisDimensions, defaultAnalysisDimen
 import { CobrosVendedorService } from "../services/cobrosVendedor.service";
 import { SaldoOperacionCreditoLiquidadoService } from "../services/saldoOperacionCreditoLiquidado.service";
 import { TableroCobranzasService } from "../services/tableroCobranzas.service";
+import { SaldoOperacionSnapshotJobService } from "../services/jobs/saldoOperacionSnapshotJob.service";
 import Configuration from "../models/Config";
 
 const optionalString = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
@@ -134,6 +135,20 @@ export class SaldoOperacionSnapshotController {
   static filters = async (_req: Request, res: Response) => {
     try { return res.status(200).json(await SaldoOperacionSnapshotService.filters()); }
     catch (error) { return res.status(500).json({ message: error instanceof Error ? error.message : "No se pudieron obtener los filtros" }); }
+  };
+
+  static syncStatus = async (_req: Request, res: Response) => {
+    try { return res.status(200).json(await SaldoOperacionSnapshotService.syncStatus()); }
+    catch (error) { return res.status(500).json({ message: error instanceof Error ? error.message : "No se pudo consultar la sincronización" }); }
+  };
+
+  static runSync = async (_req: Request, res: Response) => {
+    try {
+      const result = await SaldoOperacionSnapshotJobService.run("manual");
+      return res.status(200).json({ message: result.message, data: { sincronizadoEn: result.finishedAt } });
+    } catch (error) {
+      return res.status(409).json({ message: error instanceof Error ? error.message : "No se pudo sincronizar saldo de operación" });
+    }
   };
 
   static summary = async (req: Request, res: Response) => {

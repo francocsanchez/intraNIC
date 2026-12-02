@@ -2,6 +2,8 @@
 
 ## 2026-12-02
 
+- **Saldo de operación:** se incorporaron la fecha de última sincronización y la acción para forzar el job desde la grilla; al completar, se actualizan los datos, filtros, resúmenes y análisis.
+- **Saldo de operación:** se corrigió el saldo comercial para incluir Gestoría y descontar Bonificación adicional, tal como lo calcula el comprobante de SIAC. La fórmula se unificó en grilla, exportación, resúmenes y análisis.
 - **Análisis / Operaciones Preventa:** Bono tasa incorpora la opción acumulable `Bono Premium`, persistida en Mongo y contabilizada en el resumen del período.
 - **Análisis / Operaciones Preventa:** la lectura del análisis tolera temporalmente respuestas previas sin el nuevo campo Bono Premium, interpretándolo como desmarcado.
 - **Análisis / Patentamientos:** la columna Marca de las comparativas ahora se ajusta al nombre más largo y cede el espacio restante a importes y porcentajes, que se muestran con mayor tamaño cuando la cantidad de columnas lo permite.

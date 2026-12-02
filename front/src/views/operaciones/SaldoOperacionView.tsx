@@ -7,9 +7,11 @@ import {
   exportSaldoOperacionResumen,
   getSaldoOperacionSnapshot,
   getSaldoOperacionSnapshotFilters,
+  getSaldoOperacionSnapshotSyncStatus,
   getSaldoOperacionSnapshotSummary,
   getSaldoOperacionUsuarios,
   importSaldoOperacionCreditosLiquidados,
+  syncSaldoOperacionSnapshot,
   updateSaldoOperacionSnapshotCancelacion,
   updateSaldoOperacionTipoCliente,
   updateSaldoOperacionUsuario,
@@ -31,6 +33,7 @@ import {
   Hourglass,
   Pencil,
   Search,
+  RefreshCw,
   Upload,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -73,6 +76,7 @@ const money = (value: number | null) =>
     currency: "ARS",
     maximumFractionDigits: 0,
   }).format(value ?? 0);
+const syncDate = (value: string | null | undefined) => value ? new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }).format(new Date(value)) : "Sin sincronizaciones";
 const download = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -132,6 +136,13 @@ export default function SaldoOperacionView() {
     queryFn: getSaldoOperacionSnapshotFilters,
     staleTime: 60_000,
   });
+  const syncStatus = useQuery({
+    queryKey: ["saldo-operacion-snapshot-sync-status"],
+    queryFn: getSaldoOperacionSnapshotSyncStatus,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: true,
+  });
   const summary = useQuery({
     queryKey: [
       "saldo-operacion-snapshot-summary",
@@ -187,6 +198,20 @@ export default function SaldoOperacionView() {
       queryClient.invalidateQueries({
         queryKey: ["saldo-operacion-tiempo-analysis"],
       });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  const syncMutation = useMutation({
+    mutationFn: syncSaldoOperacionSnapshot,
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["saldo-operacion-snapshot"] }),
+        queryClient.invalidateQueries({ queryKey: ["saldo-operacion-snapshot-filters"] }),
+        queryClient.invalidateQueries({ queryKey: ["saldo-operacion-snapshot-summary"] }),
+        queryClient.invalidateQueries({ queryKey: ["saldo-operacion-snapshot-sync-status"] }),
+        queryClient.invalidateQueries({ queryKey: ["saldo-operacion-tiempo-analysis"] }),
+      ]);
+      toast.success("Saldo de operación sincronizado");
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -476,7 +501,14 @@ export default function SaldoOperacionView() {
       </section>
 
       <section className="overflow-x-auto rounded-md border border-border bg-card">
-        <div className="flex items-center justify-end gap-2 border-b border-border p-2">
+        <div className="flex items-center justify-between gap-2 border-b border-border p-2">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Últ. sincronización: {syncDate(syncStatus.data?.data.sincronizadoEn)}</span>
+            <Button size="xs" variant="ghost" title="Forzar sincronización" aria-label="Forzar sincronización" disabled={syncMutation.isPending} onClick={() => syncMutation.mutate()}>
+              <RefreshCw className={`size-4 ${syncMutation.isPending ? "animate-spin" : ""}`} />
+            </Button>
+          </div>
+          <div className="flex items-center gap-2">
           <input
             aria-label="Buscar operación"
             inputMode="numeric"
@@ -493,6 +525,7 @@ export default function SaldoOperacionView() {
           <Button size="sm" variant="outline" onClick={searchOperacion}>
             <Search /> Buscar
           </Button>
+          </div>
         </div>
         <table className="w-full min-w-[1680px] text-xs">
           <thead className="border-b border-border bg-muted text-left">

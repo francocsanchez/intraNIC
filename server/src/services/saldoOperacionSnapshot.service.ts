@@ -82,8 +82,10 @@ const creditoEstado = (row: { creditoBanco?: number | null; creditoLiquidadoMont
   return (row.creditoLiquidadoMonto ?? 0) > 0 ? "liquidado" as const : "pendiente" as const;
 };
 
-const calculateSaldo = (row: { total?: number | null; senas?: number | null; usado?: number | null; creditoBanco?: number | null; creditoLiquidadoMonto?: number | null }) =>
-  (row.total ?? 0) - (row.senas ?? 0) - (row.usado ?? 0) - (creditoEstado(row) === "liquidado" ? (row.creditoLiquidadoMonto ?? 0) : 0);
+// El saldo comercial debe coincidir con el comprobante de SIAC: venta + gestoría
+// menos bonificación, anticipos, usado y crédito efectivamente liquidado.
+const calculateSaldo = (row: { total?: number | null; gestoria?: number | null; bonificacion?: number | null; senas?: number | null; usado?: number | null; creditoBanco?: number | null; creditoLiquidadoMonto?: number | null }) =>
+  (row.total ?? 0) + (row.gestoria ?? 0) - (row.bonificacion ?? 0) - (row.senas ?? 0) - (row.usado ?? 0) - (creditoEstado(row) === "liquidado" ? (row.creditoLiquidadoMonto ?? 0) : 0);
 
 const creditoLiquidadoExpression = {
   $cond: [{ $gt: [{ $ifNull: ["$creditoBanco", 0] }, 0] }, { $ifNull: ["$creditoLiquidadoMonto", 0] }, 0],
@@ -435,6 +437,11 @@ export class SaldoOperacionSnapshotService {
     };
   }
 
+  static async syncStatus() {
+    const snapshot = await SaldoOperacionSnapshot.findOne({}, { sincronizadoEn: 1 }).sort({ sincronizadoEn: -1 }).lean();
+    return { data: { sincronizadoEn: snapshot?.sincronizadoEn?.toISOString() ?? null } };
+  }
+
   static async summary(params: { entrega?: string | null; ubicacion?: string | null; sucursal?: string | null; sucursalSiacCodigo?: number | null; usuario?: string | null; vendedor?: string |null }) {
     const { saldoRows, creditoRows } = await this.summaryRows(params);
     const grouped = new Map<string, number>();
@@ -532,6 +539,8 @@ export class SaldoOperacionSnapshotService {
             saldo: {
               $add: [
                 { $ifNull: ["$total", 0] },
+                { $ifNull: ["$gestoria", 0] },
+                { $multiply: [{ $ifNull: ["$bonificacion", 0] }, -1] },
                 { $multiply: [{ $ifNull: ["$senas", 0] }, -1] },
                 { $multiply: [{ $ifNull: ["$usado", 0] }, -1] },
                 {
@@ -556,6 +565,8 @@ export class SaldoOperacionSnapshotService {
             saldo: {
               $add: [
                 { $ifNull: ["$total", 0] },
+                { $ifNull: ["$gestoria", 0] },
+                { $multiply: [{ $ifNull: ["$bonificacion", 0] }, -1] },
                 { $multiply: [{ $ifNull: ["$senas", 0] }, -1] },
                 { $multiply: [{ $ifNull: ["$usado", 0] }, -1] },
                 { $multiply: [creditoLiquidadoExpression, -1] },
@@ -566,6 +577,8 @@ export class SaldoOperacionSnapshotService {
             montoPendiente: {
               $add: [
                 { $ifNull: ["$total", 0] },
+                { $ifNull: ["$gestoria", 0] },
+                { $multiply: [{ $ifNull: ["$bonificacion", 0] }, -1] },
                 { $multiply: [{ $ifNull: ["$senas", 0] }, -1] },
                 { $multiply: [{ $ifNull: ["$usado", 0] }, -1] },
                 { $multiply: [creditoLiquidadoExpression, -1] },
@@ -575,6 +588,8 @@ export class SaldoOperacionSnapshotService {
             totalPendiente: {
               $add: [
                 { $ifNull: ["$total", 0] },
+                { $ifNull: ["$gestoria", 0] },
+                { $multiply: [{ $ifNull: ["$bonificacion", 0] }, -1] },
                 { $multiply: [{ $ifNull: ["$senas", 0] }, -1] },
                 { $multiply: [creditoLiquidadoExpression, -1] },
               ],

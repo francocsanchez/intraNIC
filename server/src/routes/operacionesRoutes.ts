@@ -73,6 +73,8 @@ router.get(
   OperacionesController.getAnalisisPreventaFormaPago,
 );
 router.get("/saldo-operacion/filtros", authorizeModules("saldoOperacion"), SaldoOperacionSnapshotController.filters);
+router.get("/saldo-operacion/sincronizacion", authorizeModules("saldoOperacion"), SaldoOperacionSnapshotController.syncStatus);
+router.post("/saldo-operacion/sincronizar", authorizeModules("saldoOperacion"), SaldoOperacionSnapshotController.runSync);
 router.get("/cobros-vendedor/vendedores", authorizeModules("cobrosVendedor"), SaldoOperacionSnapshotController.searchVendedoresCobros);
 router.get("/cobros-vendedor/:codigoOperacion/detalle", authorizeModules("cobrosVendedor"), SaldoOperacionSnapshotController.detailCobrosVendedor);
 router.get("/cobros-vendedor", authorizeModules("cobrosVendedor"), SaldoOperacionSnapshotController.listCobrosVendedor);
