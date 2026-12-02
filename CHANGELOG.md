@@ -3,6 +3,7 @@
 ## 2026-12-02
 
 - **Análisis / Operaciones Preventa:** Bono tasa incorpora la opción acumulable `Bono Premium`, persistida en Mongo y contabilizada en el resumen del período.
+- **Análisis / Operaciones Preventa:** la lectura del análisis tolera temporalmente respuestas previas sin el nuevo campo Bono Premium, interpretándolo como desmarcado.
 - **Análisis / Patentamientos:** la columna Marca de las comparativas ahora se ajusta al nombre más largo y cede el espacio restante a importes y porcentajes, que se muestran con mayor tamaño cuando la cantidad de columnas lo permite.
 - **Análisis / Patentamientos:** se redujo el tamaño y el espaciado de los títulos y descripciones de las tablas comparativas.
 - **Análisis / Patentamientos:** se aumentó la tipografía de los valores de las tablas comparativas, manteniendo los encabezados compactos.

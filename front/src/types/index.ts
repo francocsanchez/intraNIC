@@ -947,7 +947,7 @@ export const analisisOperacionesPreventaItemSchema = z.object({
     bonoPatentamiento: z.boolean(),
     bonoUsado: z.boolean(),
     bonoFinanciacion: z.boolean(),
-    bonoPremium: z.boolean(),
+    bonoPremium: z.boolean().optional().default(false),
     observaciones: z.string(),
   }).nullable(),
 });
