@@ -3,13 +3,7 @@ import AppFooter from "@/components/AppFooter";
 import { hasModulePathAccess } from "@/helpers/access";
 import { useAuth } from "@/hooks/useAuthe";
 import { paths } from "@/routes/paths";
-import {
-  ChevronLeft,
-  ChevronRight,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "lucide-react";
-import { useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import { Link, NavLink, Navigate, Outlet } from "react-router-dom";
 
 const patentamientosSections = [
@@ -66,7 +60,6 @@ const transferenciasSections = [
 
 export default function AnalisisMercadoLayout() {
   const { user, isLoading, isAuthenticated } = useAuth();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   if (isLoading) return <Loading />;
 
@@ -105,87 +98,38 @@ export default function AnalisisMercadoLayout() {
 
   return (
     <div className="font-preset min-h-screen bg-muted">
-      <div className="flex min-h-screen w-full">
-        <aside
-          data-print-hidden="true"
-          className={`relative shrink-0 border-r border-border bg-card py-3 transition-all duration-200 ${
-            sidebarCollapsed ? "w-[78px] px-2.5" : "w-[248px] px-3.5"
-          }`}
-        >
-          <div
-            className={`flex items-start ${sidebarCollapsed ? "justify-center" : "justify-between gap-2"}`}
-          >
-            {sidebarCollapsed ? null : (
-              <div className="px-1">
-                <p className="text-primary font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                  Modulo unificado
-                </p>
-                <h1 className="mt-1 text-lg font-semibold tracking-tight text-foreground">
-                  Analisis de mercado
-                </h1>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setSidebarCollapsed((current) => !current)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:bg-secondary hover:text-foreground"
-              aria-label={
-                sidebarCollapsed
-                  ? "Expandir menu lateral"
-                  : "Colapsar menu lateral"
-              }
-              title={
-                sidebarCollapsed
-                  ? "Expandir menu lateral"
-                  : "Colapsar menu lateral"
-              }
-            >
-              {sidebarCollapsed ? (
-                <PanelLeftOpen size={18} />
-              ) : (
-                <PanelLeftClose size={18} />
-              )}
-            </button>
-          </div>
-
-          <div className="mt-4 space-y-2">
+      <header data-print-hidden="true" className="border-b border-border bg-card px-3 py-2 shadow-sm">
+        <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="hidden shrink-0 xl:block">
+              <p className="text-primary text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                Modulo unificado
+              </p>
+              <h1 className="text-base font-semibold tracking-tight text-foreground">Analisis de mercado</h1>
+            </div>
             <Link
               to={paths.home}
-              className={`inline-flex w-full items-center rounded-md border border-border bg-background text-primary font-medium text-foreground transition hover:bg-secondary ${
-                sidebarCollapsed
-                  ? "justify-center px-2 py-2.5"
-                  : "justify-center gap-2 px-3 py-2.5"
-              }`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition hover:bg-secondary"
               aria-label="Volver al inicio"
               title="Volver al inicio"
             >
-              <ChevronLeft size={16} />
-              {sidebarCollapsed ? null : "Volver al inicio"}
+              <ChevronLeft size={15} />
+              Inicio
             </Link>
           </div>
 
-          <nav className="mt-5 space-y-4">
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             {navGroups.map((group) => (
-              <div key={group.title} className="space-y-1.5">
-                {sidebarCollapsed ? null : (
-                  <div className="px-1 pt-1">
-                    <p className="text-primary font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                      {group.title}
-                    </p>
-                  </div>
-                )}
-
+              <div key={group.title} className="flex flex-wrap items-center gap-1">
+                <span className="mr-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  {group.title}
+                </span>
                 {group.items.map((section) => (
                   <NavLink
                     key={`${group.title}-${section.key}`}
                     to={section.to}
                     className={({ isActive }) =>
-                      `group flex w-full items-center rounded-md border text-primary font-medium transition ${
-                        sidebarCollapsed
-                          ? "justify-center px-2 py-2.5"
-                          : "px-3 py-2.5"
-                      } ${
+                      `inline-flex items-center rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
                         isActive
                           ? "border-border bg-primary text-primary-foreground"
                           : "border-transparent text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground"
@@ -194,22 +138,18 @@ export default function AnalisisMercadoLayout() {
                     aria-label={section.label}
                     title={`${group.title} - ${section.label}`}
                   >
-                    {sidebarCollapsed ? (
-                      <ChevronRight size={15} />
-                    ) : (
-                      <span className="truncate">{section.label}</span>
-                    )}
+                    {section.label}
                   </NavLink>
                 ))}
               </div>
             ))}
           </nav>
-        </aside>
+        </div>
+      </header>
 
-        <main className="min-w-0 flex-1 px-2 py-3 print-main-area">
-          <Outlet />
-        </main>
-      </div>
+      <main className="min-w-0 px-2 py-3 print-main-area">
+        <Outlet />
+      </main>
       <AppFooter />
     </div>
   );

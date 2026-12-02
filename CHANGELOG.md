@@ -1,7 +1,14 @@
 # Changelog
 
+## 2026-12-02
+
+- **Análisis / Patentamientos:** la columna Marca de las comparativas ahora se ajusta al nombre más largo y cede el espacio restante a importes y porcentajes, que se muestran con mayor tamaño cuando la cantidad de columnas lo permite.
+- **Análisis / Patentamientos:** se redujo el tamaño y el espaciado de los títulos y descripciones de las tablas comparativas.
+- **Análisis / Patentamientos:** se aumentó la tipografía de los valores de las tablas comparativas, manteniendo los encabezados compactos.
+
 ## 2026-12-01
 
+- **Análisis / Patentamientos:** se reemplazó el menú lateral del dashboard por una barra superior compacta y las tablas comparativas ahora ajustan columnas, tipografía y celdas al ancho disponible, sin desplazamiento horizontal.
 - **Análisis / Operaciones Preventa:** se agregó por operación la acción `Bono tasa`, con checks acumulables para Patentamiento, Usado y Financiación, más observaciones persistidas localmente en Mongo. Se retiró la columna EQ de la tabla.
 - **Análisis / Operaciones Preventa:** la acción de bono se compactó con ícono de cupón y color ámbar suave para distinguirla de las demás acciones de la grilla.
 - **Análisis / Operaciones Preventa:** la cabecera de la tabla ahora muestra los conteos de bonos de Patentamiento, Usado y Financiación del período.

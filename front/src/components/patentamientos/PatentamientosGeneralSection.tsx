@@ -180,26 +180,26 @@ export default function PatentamientosGeneralSection({
             </div>
           </div>
 
-          <div className="overflow-x-auto px-4 py-3">
-            <table className="min-w-full text-left">
+          <div className="overflow-hidden px-3 py-2">
+            <table className="w-full table-fixed text-left text-xs">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="pb-2 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Rank</th>
-                  <th className="pb-2 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Marca</th>
-                  <th className="pb-2 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Modelo</th>
-                  <th className="pb-2 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Unidades</th>
-                  <th className="pb-2 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Share</th>
+                  <th className="w-[8%] pb-1.5 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Rank</th>
+                  <th className="w-[20%] pb-1.5 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Marca</th>
+                  <th className="w-[44%] pb-1.5 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Modelo</th>
+                  <th className="w-[16%] pb-1.5 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Unidades</th>
+                  <th className="w-[12%] pb-1.5 text-primary font-semibold uppercase tracking-[0.12em] text-muted-foreground">Share</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {hasTopModels ? (
                   data.topModels.map((model) => (
                     <tr key={`${model.rank}-${model.brand}-${model.model}`} className="transition hover:bg-muted">
-                      <td className="py-2.5 text-xs text-muted-foreground">{String(model.rank).padStart(2, "0")}</td>
-                      <td className="py-2.5 text-xs text-secondary-foreground">{model.brand}</td>
-                      <td className="py-2.5 text-xs font-semibold text-muted-foreground">{model.model}</td>
-                      <td className="py-2.5 text-xs text-secondary-foreground">{formatInteger(model.total)}</td>
-                      <td className="py-2.5 text-xs font-semibold text-primary">{formatPercentage(model.percentage)}</td>
+                      <td className="py-1.5 text-muted-foreground">{String(model.rank).padStart(2, "0")}</td>
+                      <td className="truncate py-1.5 text-secondary-foreground" title={model.brand}>{model.brand}</td>
+                      <td className="truncate py-1.5 font-semibold text-muted-foreground" title={model.model}>{model.model}</td>
+                      <td className="py-1.5 text-secondary-foreground">{formatInteger(model.total)}</td>
+                      <td className="py-1.5 font-semibold text-primary">{formatPercentage(model.percentage)}</td>
                     </tr>
                   ))
                 ) : (

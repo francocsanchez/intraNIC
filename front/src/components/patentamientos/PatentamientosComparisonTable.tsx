@@ -29,6 +29,7 @@ const normalizeText = (value: string) =>
     .toUpperCase();
 
 const isToyotaRow = (label: string) => normalizeText(label).startsWith("TOYOTA");
+const formatMonthLabel = (label: string) => label.slice(0, 3);
 
 // Escala de negocio solicitada: menor participacion en rojo suave y mayor en verde suave.
 const SOFT_HEATMAP_RED_HUE = 8;
@@ -62,6 +63,11 @@ export default function PatentamientosComparisonTable({
   const minPercentage = percentages.length ? Math.min(...percentages) : 0;
   const maxPercentage = percentages.length ? Math.max(...percentages) : 0;
   const isZonaNicTable = data.title.includes("Zona NIC");
+  const dataColumnCount = data.months.length * (showMonthlyParticipation ? 2 : 1) + 2;
+  const longestEntityLabelLength = Math.max(data.entityLabel.length, data.totalRow.label.length, ...data.rows.map((row) => row.label.length));
+  const entityColumnWidth = `${longestEntityLabelLength + 2}ch`;
+  const tableFontSize = dataColumnCount > 12 ? "10px" : "12px";
+  const valuesFontSize = dataColumnCount > 18 ? "11px" : "13px";
   const getMonthlyParticipation = (value: number, monthKey: string) => {
     const monthTotal = data.totalRow.months[monthKey] ?? 0;
 
@@ -109,10 +115,10 @@ export default function PatentamientosComparisonTable({
 
   return (
     <section className="print-comparison-card overflow-hidden rounded-lg border border-input bg-card shadow-sm">
-      <div className="border-b border-border px-3 py-2">
-        <h2 className="text-base font-semibold tracking-tight text-foreground">{data.title}</h2>
+      <div className="border-b border-border px-3 py-1.5">
+        <h2 className="text-sm font-semibold tracking-tight text-foreground">{data.title}</h2>
         {isZonaNicTable ? (
-          <div className="print-comparison-legend mt-2 space-y-1 text-primary leading-snug text-muted-foreground">
+          <div className="print-comparison-legend mt-1 text-xs leading-snug text-muted-foreground">
             {ZONA_NIC_LEGEND.map((item) => (
               <p key={item}>{item}</p>
             ))}
@@ -120,46 +126,53 @@ export default function PatentamientosComparisonTable({
         ) : null}
       </div>
 
-      <div className="print-comparison-scroll overflow-x-auto">
-        <table className="print-comparison-table min-w-full border-collapse text-primary">
+      <div className="print-comparison-scroll overflow-hidden">
+        <table
+          className="print-comparison-table w-full table-fixed border-collapse leading-tight text-primary"
+          style={{ fontSize: tableFontSize }}
+        >
+          <colgroup>
+            <col style={{ width: entityColumnWidth }} />
+            {Array.from({ length: dataColumnCount }, (_, index) => <col key={index} />)}
+          </colgroup>
           <thead className="bg-primary text-primary-foreground">
             <tr>
-              <th className="border border-input px-2 py-1.5 text-left font-semibold">{data.entityLabel}</th>
+              <th className="border border-input px-1 py-1 text-left font-semibold whitespace-nowrap">{data.entityLabel}</th>
               {data.months.map((month) => (
                 <Fragment key={`${data.title}-${month.key}-${month.year}-group`}>
-                  <th className="border border-input px-2 py-1.5 text-center font-semibold">
-                    {month.label}
+                  <th className="border border-input px-1 py-1 text-center font-semibold" title={month.label}>
+                    {formatMonthLabel(month.label)}
                   </th>
                   {showMonthlyParticipation ? (
                     <th
-                      className="border border-input px-2 py-1.5 text-center font-semibold"
+                      className="border border-input px-1 py-1 text-center font-semibold"
                     >
                       %
                     </th>
                   ) : null}
                 </Fragment>
               ))}
-              <th className="border border-input px-2 py-1.5 text-center font-semibold">Total</th>
-              <th className="border border-input px-2 py-1.5 text-center font-semibold">%</th>
+              <th className="border border-input px-1 py-1 text-center font-semibold">Total</th>
+              <th className="border border-input px-1 py-1 text-center font-semibold">%</th>
             </tr>
           </thead>
 
-          <tbody>
+          <tbody style={{ fontSize: valuesFontSize }}>
             {data.rows.length ? (
               <>
                 {data.rows.map((row, index) => (
                   <tr key={`${data.title}-${row.label}`} className={index % 2 === 0 ? "bg-card" : "bg-secondary"}>
                     <td
-                      className={`border border-border px-2 py-1.5 text-left font-medium text-foreground ${
+                      className={`border border-border px-1 py-1 text-left font-medium text-foreground ${
                         isToyotaRow(row.label) ? "bg-destructive/10" : ""
                       }`}
                     >
-                      {row.label}
+                      <span className="block whitespace-nowrap">{row.label}</span>
                     </td>
                     {data.months.map((month, monthIndex) => (
                       <Fragment key={`${row.label}-${month.key}-group`}>
                         <td
-                          className={`border border-border px-2 py-1.5 text-center text-muted-foreground ${
+                          className={`border border-border px-1 py-1 text-center text-muted-foreground ${
                             isToyotaRow(row.label) ? "bg-destructive/10" : ""
                           }`}
                         >
@@ -167,22 +180,22 @@ export default function PatentamientosComparisonTable({
                         </td>
                         {showMonthlyParticipation ? (
                           <td
-                            className={`border border-border px-2 py-1.5 text-center text-muted-foreground ${
+                            className={`border border-border px-1 py-1 text-center text-muted-foreground ${
                               isToyotaRow(row.label) ? "bg-destructive/10" : ""
                             }`}
                           >
-                            <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                            <span className="inline-flex items-center justify-center gap-0.5">
                               <span>{formatPercentage(getMonthlyParticipation(row.months[month.key] ?? 0, month.key))}</span>
                               {showMonthlyTrendArrows ? (
                                 (() => {
                                   const trendDirection = getMonthlyTrendDirection(row.months, monthIndex);
 
                                   if (trendDirection === "up") {
-                                    return <ArrowUp size={12} className="text-foreground" aria-hidden="true" />;
+                                    return <ArrowUp size={10} className="shrink-0 text-foreground" aria-hidden="true" />;
                                   }
 
                                   if (trendDirection === "down") {
-                                    return <ArrowDown size={12} className="text-destructive" aria-hidden="true" />;
+                                    return <ArrowDown size={10} className="shrink-0 text-destructive" aria-hidden="true" />;
                                   }
 
                                   return null;
@@ -194,14 +207,14 @@ export default function PatentamientosComparisonTable({
                       </Fragment>
                     ))}
                     <td
-                      className={`border border-border px-2 py-1.5 text-center font-bold text-foreground ${
+                      className={`border border-border px-1 py-1 text-center font-bold text-foreground ${
                         isToyotaRow(row.label) ? "bg-destructive/10" : ""
                       }`}
                     >
                       {formatInteger(row.total)}
                     </td>
                     <td
-                      className={`border border-border px-2 py-1.5 text-center font-bold ${
+                      className={`border border-border px-1 py-1 text-center font-bold ${
                         isToyotaRow(row.label) ? "border-destructive/30" : ""
                       }`}
                       style={getHeatmapStyle(row.percentage, minPercentage, maxPercentage)}
@@ -212,25 +225,25 @@ export default function PatentamientosComparisonTable({
                 ))}
 
                 <tr className="bg-muted">
-                  <td className="border border-input px-2 py-1.5 text-left font-bold text-foreground">
+                  <td className="border border-input px-1 py-1 text-left font-bold text-foreground">
                     {data.totalRow.label}
                   </td>
                   {data.months.map((month) => (
                     <Fragment key={`total-${month.key}-group`}>
-                      <td className="border border-input px-2 py-1.5 text-center font-bold text-foreground">
+                      <td className="border border-input px-1 py-1 text-center font-bold text-foreground">
                         {formatInteger(data.totalRow.months[month.key] ?? 0)}
                       </td>
                       {showMonthlyParticipation ? (
-                        <td className="border border-input px-2 py-1.5 text-center font-bold text-foreground">
+                        <td className="border border-input px-1 py-1 text-center font-bold text-foreground">
                           {formatPercentage(data.totalRow.months[month.key] > 0 ? 100 : 0)}
                         </td>
                       ) : null}
                     </Fragment>
                   ))}
-                  <td className="border border-input px-2 py-1.5 text-center font-bold text-foreground">
+                  <td className="border border-input px-1 py-1 text-center font-bold text-foreground">
                     {formatInteger(data.totalRow.total)}
                   </td>
-                  <td className="border border-input px-2 py-1.5 text-center font-bold text-foreground">
+                  <td className="border border-input px-1 py-1 text-center font-bold text-foreground">
                     {formatPercentage(data.totalRow.percentage)}
                   </td>
                 </tr>
