@@ -640,7 +640,6 @@ OUTER APPLY (
 		WHERE saldo.sgl_opera = obe.ope_codigo
 			AND saldo.sgl_tipo = obe.ope_tipo
 			AND saldo.sgl_tipmov = 105
-			AND saldo.sgl_haber > 0
 	) saldo
 	INNER JOIN movcajh caja ON caja.mc_nroope = saldo.sgl_nroope
 ) anticipo

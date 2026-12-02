@@ -21,6 +21,8 @@
 - **Comercial / Preventas:** se agregaron los tabs Todas, Marcadas y Sin marcar; las preventas marcadas ahora muestran un ícono de información junto a Revertir con tooltip de usuario y fecha de marca.
 - **Comercial / Preventas:** los tabs de estado ahora se ubican a la izquierda del buscador en una única fila de escritorio para mantener compacta la cabecera.
 - **Comercial / Preventas:** el resumen superior ahora informa las cantidades de operaciones con anticipo y sin anticipo.
+- **Comercial / Preventas:** el total de anticipos ahora conserva las anulaciones SIAC y refleja el importe neto del comprobante de operación.
+- **Saldo de operación:** el snapshot NIC y LIESS ahora calculan anticipos netos, incluyendo reversas de recibos, para mantener el saldo alineado al comprobante SIAC.
 
 ## 2026-11-27
 

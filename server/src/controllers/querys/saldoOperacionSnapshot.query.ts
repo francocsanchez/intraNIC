@@ -12,7 +12,7 @@ SELECT
   csq.Pcio_Venta AS pcio_venta,
   csq.Bonif_Venta AS bonif_venta,
   csq.gestoria AS gestoria,
-  csq.Senas AS senas,
+  ISNULL(anticipos.senas, 0) AS senas,
   csq.Usado AS usado,
   csq.total_Cred_banco AS total_cred_banco,
   csq.Version AS version,
@@ -42,6 +42,14 @@ LEFT JOIN dbo.auto auto_modelo ON auto_modelo.au_codigo = opera.auto_codigo AND 
 LEFT JOIN dbo.famiauto famiauto_modelo ON famiauto_modelo.fam_codigo = auto_modelo.au_familia
 LEFT JOIN dbo.sucursal sucursal_operacion ON sucursal_operacion.suc_codigo = opera.sucursal_codigo
 LEFT JOIN dbo.usuario usuario_operacion ON usuario_operacion.usu_codigo = opera.usuario_codigo
+OUTER APPLY (
+  SELECT SUM(saldo.sgl_haber) AS senas
+  FROM dbo.salglo saldo
+  WHERE saldo.sgl_opera = csq.Codigo_operacion
+    AND saldo.sgl_tipo = 5
+    AND saldo.sgl_tipmov = 105
+    AND EXISTS (SELECT 1 FROM dbo.movcajh caja WHERE caja.mc_nroope = saldo.sgl_nroope)
+) anticipos
 WHERE csq.Numero_Fabrica LIKE 'NIC%'
   AND csq.Codigo_operacion IS NOT NULL
   AND UPPER(LTRIM(RTRIM(ISNULL(csq.Estado, '')))) NOT LIKE 'ENT%';
