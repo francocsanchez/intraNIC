@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- **Dashboard Salón:** los totales de venta y sus desgloses cuentan únicamente operaciones con Nro. Fab. que comienza con `NIC`.
+
 ## 2026-12-02
 
 - **Saldo de operación:** se incorporaron la fecha de última sincronización y la acción para forzar el job desde la grilla; al completar, se actualizan los datos, filtros, resúmenes y análisis.

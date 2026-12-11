@@ -4,6 +4,7 @@ export const operacionesDashboardQuery = (filters: {
   hasSucursales: boolean;
   hasModelos: boolean;
   hasDias: boolean;
+  soloNroFabNic?: boolean;
 }) => `
 SELECT
     ope.ope_codigo AS "codigoOperacion",
@@ -39,6 +40,7 @@ WHERE
     AND ope.ope_tipo = 5
     AND ope.ope_fecasig IS NOT NULL
     AND ope.ope_vende <> 74
+    ${filters.soloNroFabNic ? "AND stoauto.sa_nrofab LIKE 'NIC%'" : ""}
     ${filters.hasAnios ? "AND YEAR(ope.ope_fecasig) IN (:anios)" : ""}
     ${filters.hasMeses ? "AND MONTH(ope.ope_fecasig) IN (:meses)" : ""}
     ${filters.hasSucursales ? "AND ISNULL(CAST(vende.ven_sucur AS VARCHAR(20)), 'SIN_ASIGNAR') IN (:sucursales)" : ""}

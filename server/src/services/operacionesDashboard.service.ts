@@ -763,6 +763,7 @@ export class OperacionesDashboardService {
           hasSucursales: true,
           hasModelos: false,
           hasDias: false,
+          soloNroFabNic: true,
         }),
         {
           type: QueryTypes.SELECT,
@@ -780,6 +781,7 @@ export class OperacionesDashboardService {
           hasSucursales: false,
           hasModelos: false,
           hasDias: false,
+          soloNroFabNic: true,
         }),
         {
           type: QueryTypes.SELECT,
